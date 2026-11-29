@@ -5,6 +5,7 @@
 Что делает (можно запускать сколько угодно раз — результат одинаковый):
   1. картинки-превью для ссылок: assets/og/chapter-NN.png и assets/og/index.png;
      если есть иллюстрация автора assets/og/art/chapter-NN.jpg (1200×630), берётся она;
+     если в главе есть комментарий <!-- og:no-image -->, превью делается без картинки;
   2. блок в <head> каждой страницы между <!-- site:head --> и <!-- /site:head -->:
      иконка, описание, Open Graph/Twitter-превью, подключение assets/reader.css и reader.js;
   3. glossary.html — словарь японских слов из сносок (<span class="term">…<span class="note">…);
@@ -128,6 +129,13 @@ def icons(cjk):
 
 def head_block(title, desc, image, url, kind):
     e = lambda s: html.escape(s, quote=True)
+    if image:
+        img = f'''<meta property="og:image" content="{e(BASE_URL + image)}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">'''
+    else:
+        img = '<meta name="twitter:card" content="summary">'
     return f'''<!-- site:head (собирается tools/build_site.py — правки вручную перезапишутся) -->
 <meta name="description" content="{e(desc)}">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/icon-32.png">
@@ -140,10 +148,7 @@ def head_block(title, desc, image, url, kind):
 <meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(desc)}">
 <meta property="og:url" content="{e(url)}">
-<meta property="og:image" content="{e(BASE_URL + image)}">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
+{img}
 <link rel="stylesheet" href="assets/reader.css">
 <script src="assets/reader.js"></script>
 <!-- /site:head -->'''
@@ -229,8 +234,9 @@ def main():
     for ch in chs:
         page = read(ch['file'])
         art = f"assets/og/art/chapter-{ch['n']:02d}.jpg"
+        no_img = '<!-- og:no-image -->' in page  # автор прикладывает картинку к посту сам
         # иллюстрация автора (1200×630) важнее сгенерированной обложки
-        img = art if os.path.exists(os.path.join(ROOT, art)) else og_chapter(ch, cjk)
+        img = None if no_img else (art if os.path.exists(os.path.join(ROOT, art)) else og_chapter(ch, cjk))
         title = f"Глава {ch['n']}. {ch['name']}"
         page = re.sub(r'<title>.*?</title>', f'<title>{title} — {SITE}</title>', page, count=1)
         page = put_head(page, head_block(title, first_sentence(page), img, BASE_URL + ch['file'], 'article'))
