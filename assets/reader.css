@@ -134,3 +134,6 @@ html .prose{ font-size: calc(18px * var(--fs, 1)); }
   border-left: 2px solid var(--line);
   color: var(--ink-soft);
 }
+
+/* ---------- Глава начинается с реплики — без буквицы ---------- */
+.prose p.no-drop::first-letter{ font: inherit; float: none; margin: 0; color: inherit; }
