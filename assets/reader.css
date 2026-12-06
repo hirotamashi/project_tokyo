@@ -137,3 +137,6 @@ html .prose{ font-size: calc(18px * var(--fs, 1)); }
 
 /* ---------- Глава начинается с реплики — без буквицы ---------- */
 .prose p.no-drop::first-letter{ font: inherit; float: none; margin: 0; color: inherit; }
+
+/* ---------- Сноски: без абзацного отступа ---------- */
+.prose .term .note{ text-indent: 0; }
