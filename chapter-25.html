@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Глава 25. Кэйтаро — Токио между нами</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,500;0,600;1,500&family=PT+Serif:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --bg: #EDEAE3;
+    --bg-raised: #F4F1E9;
+    --ink: #1C1B19;
+    --ink-soft: #6B655A;
+    --ink-faint: #A39C8C;
+    --accent: #3B4A5A;
+    --line: #CFC8BA;
+
+    --serif-display: 'Cormorant', serif;
+    --serif-body: 'PT Serif', serif;
+    --mono: 'JetBrains Mono', monospace;
+  }
+
+  *{ box-sizing: border-box; }
+  html{ -webkit-font-smoothing: antialiased; }
+
+  body{
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--serif-body);
+    padding: 0 24px;
+  }
+
+  a{ color: inherit; }
+
+  .page{
+    max-width: 620px;
+    margin: 0 auto;
+    padding: 56px 0 80px;
+  }
+
+  @media (max-width: 560px){
+    .page{ padding: 40px 0 56px; }
+  }
+
+  .back{
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+  }
+
+  .back:hover, .back:focus-visible{
+    border-bottom-color: var(--ink-soft);
+  }
+
+  .back:focus-visible{
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  .eyebrow{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 48px 0 18px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .eyebrow .glyph{
+    font-family: var(--serif-display);
+    font-size: 16px;
+    font-style: italic;
+  }
+
+  .eyebrow::after{
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--line);
+  }
+
+  h1.chapter-title{
+    font-family: var(--serif-display);
+    font-style: italic;
+    font-weight: 500;
+    font-size: 34px;
+    line-height: 1.15;
+    margin: 0 0 48px;
+  }
+
+  .prose{
+    font-size: 18px;
+    line-height: 1.85;
+    color: var(--ink);
+  }
+
+  .prose p{
+    margin: 0;
+  }
+
+  /* абзацный отступ; у первого абзаца с буквицей его нет */
+  .prose p{ text-indent: 1.5em; }
+  .prose p:first-of-type{ text-indent: 0; }
+
+  .prose p:first-of-type::first-letter{
+    font-family: var(--serif-display);
+    font-style: italic;
+    font-size: 3.4em;
+    line-height: 0.8;
+    float: left;
+    margin: 0.06em 0.1em 0 0;
+    color: var(--accent);
+  }
+
+  .term{
+    position: relative;
+    border-bottom: 1px dotted var(--accent);
+    cursor: help;
+  }
+
+  .term .note{
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 10px);
+    transform: translateX(-50%) translateY(6px);
+    width: max-content;
+    max-width: min(240px, calc(100vw - 48px));
+    background: var(--bg-raised);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 10px 14px;
+    font-family: var(--serif-body);
+    font-size: 14px;
+    font-style: italic;
+    color: var(--ink-soft);
+    line-height: 1.5;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+    z-index: 20;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+  }
+
+  .term .note::after{
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 6px solid transparent;
+    border-top-color: var(--line);
+  }
+
+  @media (hover: hover){
+    .term:hover .note{ opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0); }
+  }
+
+  .term.active .note{
+    opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0); pointer-events: auto;
+  }
+
+  .note-backdrop{
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(28,27,25,0.15);
+    z-index: 15;
+  }
+
+  .note-backdrop.visible{ display: block; }
+
+  @media (hover: none), (max-width: 560px){
+    .term .note{
+      position: fixed;
+      left: 16px;
+      right: 16px;
+      bottom: 24px;
+      top: auto;
+      width: auto;
+      max-width: none;
+      transform: translateY(8px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.14);
+    }
+
+    .term .note::after{
+      display: none;
+    }
+
+    .term.active .note{
+      transform: translateY(0);
+    }
+  }
+
+  /* ---------- Чат-бокс (переписка в мессенджере, тёмная тема) ---------- */
+  .chat{
+    --chat-bg: #1B2128;
+    --chat-head: #151A20;
+    --chat-line: #2B333C;
+    --chat-in: #2D353E;
+    --chat-out: #4C6580;
+    --chat-ink: #ECE8DE;
+    margin: 2em 0;
+    background: var(--chat-bg);
+    border: 1px solid var(--chat-line);
+    border-radius: 16px;
+    color: var(--chat-ink);
+    box-shadow: 0 6px 20px rgba(21,26,32,0.18);
+  }
+
+  .chat-head{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--chat-line);
+    border-radius: 15px 15px 0 0;
+    background: var(--chat-head);
+    font-family: var(--serif-body);
+    font-size: 15px;
+    color: var(--chat-ink);
+  }
+
+  .chat-head .avatar{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--chat-out);
+    color: #F4F1E9;
+    font-family: var(--serif-display);
+    font-style: italic;
+    font-size: 16px;
+    line-height: 1;
+  }
+
+  .chat-body{
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 16px;
+  }
+
+  .msg{
+    max-width: 78%;
+    width: fit-content;
+    padding: 8px 14px;
+    border-radius: 18px;
+    font-family: var(--serif-body);
+    font-size: 16px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+
+  .msg.in{
+    align-self: flex-start;
+    background: var(--chat-in);
+    color: var(--chat-ink);
+    border-bottom-left-radius: 5px;
+  }
+
+  .msg.out{
+    align-self: flex-end;
+    background: var(--chat-out);
+    color: #F4F1E9;
+    border-bottom-right-radius: 5px;
+  }
+
+  .msg.in + .msg.out,
+  .msg.out + .msg.in{ margin-top: 9px; }
+
+  /* сноска внутри пузыря: подчёркивание светлое, подсказка прижата к правому краю */
+  .msg .term{ border-bottom-color: rgba(244,241,233,0.75); }
+
+  @media (hover: hover) and (min-width: 561px){
+    .msg.out .term .note{
+      left: auto;
+      right: -6px;
+      transform: translateY(6px);
+    }
+    .msg.out .term .note::after{
+      left: auto;
+      right: 18px;
+      transform: none;
+    }
+    .msg.out .term:hover .note,
+    .msg.out .term.active .note{ transform: translateY(0); }
+  }
+
+  .sr{
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 560px){
+    .chat-body{ padding: 14px 12px; }
+    .msg{ max-width: 84%; font-size: 15.5px; }
+  }
+
+  /* групповой чат: имя отправителя над сообщением */
+  .msg .from{
+    display: block;
+    font-size: 12.5px;
+    color: #9FB3C8;
+    margin-bottom: 1px;
+    letter-spacing: 0.02em;
+  }
+
+  /* подсказки к многострочным английским репликам: на десктопе привязаны к абзацу */
+  @media (hover: hover) and (min-width: 561px){
+    .prose p.tr{ position: relative; }
+    .prose p.tr .term{ position: static; }
+    .prose p.tr .term .note{
+      left: 0;
+      bottom: calc(100% + 8px);
+      transform: translateY(6px);
+      max-width: min(380px, 100%);
+    }
+    .prose p.tr .term .note::after{ left: 28px; transform: none; }
+    .prose p.tr .term:hover .note,
+    .prose p.tr .term.active .note{ transform: translateY(0); }
+  }
+
+  .scene-break{
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin: 2.2em 0;
+  }
+
+  .scene-break span{
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--ink-faint);
+  }
+
+  .chapter-footer{
+    margin-top: 64px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+  }
+
+  .nav-row{
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .nav-row .prev,
+  .nav-row .next-placeholder{
+    color: var(--ink-faint);
+  }
+
+  .nav-row .prev.is-link,
+  .nav-row .next{
+    color: var(--ink-soft);
+    text-decoration: none;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .nav-row .prev.is-link:hover,
+  .nav-row .next:hover{ border-bottom-color: var(--ink-soft); }
+
+  .colophon{
+    margin-top: 28px;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--ink-faint);
+    text-align: center;
+  }
+
+  .colophon a{
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+</style>
+<!-- site:head (собирается tools/build_site.py — правки вручную перезапишутся) -->
+<meta name="description" content="Танабата-мацури отмечают седьмого числа седьмого месяца — по легенде, это единственный день в году, когда Ткачиха и Пастух, разделённые Млечным Путём, могут встретиться друг с другом.">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/icon-32.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta name="theme-color" content="#EDEAE3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15171B" media="(prefers-color-scheme: dark)">
+<meta property="og:site_name" content="Токио между нами">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="Глава 25. Кэйтаро">
+<meta property="og:description" content="Танабата-мацури отмечают седьмого числа седьмого месяца — по легенде, это единственный день в году, когда Ткачиха и Пастух, разделённые Млечным Путём, могут встретиться друг с другом.">
+<meta property="og:url" content="https://hirotamashi.github.io/project_tokyo/chapter-25.html">
+<meta property="og:image" content="https://hirotamashi.github.io/project_tokyo/assets/og/chapter-25.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="assets/reader.css">
+<script src="assets/reader.js"></script>
+<!-- /site:head -->
+</head>
+<body>
+  <main class="page">
+
+    <a class="back" href="index.html">← Оглавление</a>
+
+    <div class="eyebrow">
+      <span class="glyph">夏</span>
+      <span>Глава 25 · Лето</span>
+    </div>
+
+    <h1 class="chapter-title">Кэйтаро</h1>
+
+    <div class="prose">
+      <p><span class="term">Танабата<span class="note">Танабата — летний праздник звёзд 7 июля. По легенде, в этот единственный день в году могут встретиться Ткачиха и Пастух — звёзды Вега и Альтаир, разделённые Млечным Путём.</span></span>-мацури отмечают седьмого числа седьмого месяца — по легенде, это единственный день в году, когда Ткачиха и Пастух, разделённые Млечным Путём, могут встретиться друг с другом. Раз в год сороки слетаются в небо и выстраиваются мостом через реку звёзд, чтобы влюблённые могли пройти навстречу друг другу.</p>
+      <p>По всей Японии в этот день улицы украшают ветками бамбука, к которым люди привязывают <span class="term">тандзаку<span class="note">Тандзаку — узкие полоски цветной бумаги, на которых пишут желания и привязывают к веткам бамбука на Танабату.</span></span> — узкие полоски цветной бумаги с написанными на них желаниями. Целые улицы превращаются в шелестящие тоннели из зелёных стеблей и разноцветной бумаги, покачивающейся на ветру.</p>
+      <p>Компания встретилась у входа в квартал, где проходил один из крупнейших летних фестивалей Токио. Улицу перекрыли для машин, и по обеим сторонам выстроились прилавки — якитори, <span class="term">такояки<span class="note">Такояки — шарики из жидкого теста с кусочками осьминога, жаренные в специальной форме; политы соусом и майонезом, посыпаны стружкой сушёного тунца.</span></span>, жареная кукуруза, какигори с разноцветными сиропами. Воздух был плотным от жары, дыма с решёток и сладкого запаха сахарной ваты.</p>
+      <p>Они медленно продвигались вдоль улицы, останавливаясь у прилавков. Аяка купила всем какигори — синий сироп, который тут же окрасил её губы в неоновый цвет, вызвав дружный смех. Сота уговорил всех попробовать такояки у ларька, где, по его словам, «готовили лучше, чем в прошлом году». Наоки шла рядом с Кэйтаро, время от времени указывая на особенно красиво украшенный бамбук над головой, покрытый десятками тандзаку — розовыми, жёлтыми, голубыми, каждая с чьим-то аккуратным почерком и невысказанным вслух желанием. Кэйтаро хотел сказать ей хоть что-нибудь, как-то начать разговор, но почему-то сегодня это давалось ему сложнее обычного.</p>
+      <p>— Что бы ты написала? — спросил он, глядя вверх.</p>
+      <p>— Не знаю. — Наоки тоже посмотрела на покачивающиеся полоски бумаги. — А ты?</p>
+      <p>— Я тоже не знаю. Но, наверное, много всего.</p>
+      <p>— Уверена, что всё сбудется.</p>
+      <p>Они нашли свободное место у одного из временных прилавков с напитками, взяли по банке холодного пива и уселись прямо на бордюр, как делали это уже не раз, наблюдая за толпой, детьми в <span class="term">юката<span class="note">Юката — лёгкое летнее кимоно из хлопка; его надевают на летние фестивали и фейерверки.</span></span>, продавцами, зазывающими покупателей.</p>
+      <p>— Простите меня, но мне пора идти, — сказала Наоки примерно через час после того, как они пришли.</p>
+      <p>— Мы же только пришли, — удивился Масато.</p>
+      <p>— У неё свидание, — защитила подругу Рин.</p>
+      <p>Кэйтаро почувствовал, как в горле встал ком.</p>
+      <p>— Ууууу, — Юта и Сота отреагировали одновременно.</p>
+      <p>Все рассмеялись.</p>
+      <p>— Не забудь написать в чат, как прошло, — добавил Юта. — Я буду ждать.</p>
+      <p>— Какой ещё чат? — снова вмешалась Рин. — Напишешь мне в личные.</p>
+      <p>Попрощавшись со всеми, Наоки ушла. Друзья продолжали пить, смеяться и веселиться, и Кэйтаро вместе с ними. Он не мог показать, что происходит у него внутри. Казалось, что мост, который он строил, чтобы добраться до Наоки, рухнул. Всё казалось бессмысленным, ведь она даже не знала, что он к ней чувствует. А ведь возможностей признаться у него было достаточно. Прямо сейчас, стоя под сотнями тандзаку с желаниями, Кэйтаро думал о том, что отдал бы что угодно, чтобы сделать всё иначе.</p>
+      <div class="scene-break"><span></span><span></span><span></span></div>
+      <p>После того как все разошлись, Кэйтаро медленно шёл домой. Дорога сама вывела его к той самой идзакае, где они сидели с Наоки в тот дождливый вечер после клуба английского. Он остановился напротив закрытых дверей заведения, погружённый в мысли.</p>
+      <p>Он думал о собственной нерешительности — о том, как легко умеет откладывать, молчать, ждать. Буквально на днях он сделал больно одному человеку, а сегодня другой человек сделал больно ему — и где-то внутри промелькнула мысль, что это, возможно, справедливо.</p>
+      <p>Ему захотелось закурить. Он полез в карманы брюк, но нашёл только зажигалку — сигареты закончились ещё утром. И тут он вспомнил, что на нём та самая рубашка. Пальцы нащупали в нагрудном кармане одну-единственную сигарету — ту, что когда-то стрельнула для него Юи на ступеньках бара. Всё это время он её берёг.</p>
+      <p>Он закурил её прямо там, у закрытых дверей идзакаи, где курить было нельзя, и посмотрел на небо — почти ожидая, что начнётся дождь, как и полагается в такие моменты. Но дождя не было — только обычное токийское небо. Всё так же шумели цикады, раздавались звуки машин, а откуда-то издалека доносился звук сирены скорой помощи. Токио жил прежней жизнью, в то время как что-то внутри Кэйтаро будто сломалось.</p>
+    </div>
+
+    <div class="chapter-footer">
+      <div class="nav-row">
+        <a class="prev is-link" href="chapter-24.html">← Пред. глава</a>
+        <span class="next-placeholder">След. глава — через 7 дней</span>
+      </div>
+
+      <p class="colophon">Токио · Хиро Тамаши · <a href="https://t.me/+_HiH-VEV-UIyMGQy">Обсудить в Telegram →</a></p>
+    </div>
+
+  </main>
+
+  <script>
+    (function(){
+      var terms = document.querySelectorAll('.term');
+      if(!terms.length) return;
+
+      var backdrop = document.createElement('div');
+      backdrop.className = 'note-backdrop';
+      document.body.appendChild(backdrop);
+
+      function closeAll(){
+        terms.forEach(function(t){ t.classList.remove('active'); });
+        backdrop.classList.remove('visible');
+      }
+
+      terms.forEach(function(term){
+        term.addEventListener('click', function(e){
+          var wasActive = term.classList.contains('active');
+          closeAll();
+          if(!wasActive){
+            term.classList.add('active');
+            backdrop.classList.add('visible');
+          }
+          e.stopPropagation();
+        });
+      });
+
+      backdrop.addEventListener('click', closeAll);
+      document.addEventListener('click', closeAll);
+    })();
+  </script>
+<!-- статистика посещений (GoatCounter) -->
+<script data-goatcounter="https://hirotamashi.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
